@@ -1,0 +1,342 @@
+/* Import AFTER OwnerDashboard.css. */
+@media screen {
+  html:has(.op-app),
+  body:has(.op-app) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  #root:has(.op-app),
+  .op-app,
+  .op-workspace,
+  .op-main,
+  .op-records {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .op-app .op-table-scroll {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    contain: inline-size;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body:has(.op-detail-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .op-app dialog.op-detail-dialog {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: auto !important;
+    transform: none !important;
+    width: min(780px, calc(100vw - 28px)) !important;
+    min-width: 0 !important;
+    max-width: calc(100vw - 28px) !important;
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - 32px) !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box;
+    border: 1px solid #d8e3d1;
+    border-radius: 15px;
+    background: #fff;
+    color: #294635;
+  }
+
+  .op-app dialog.op-detail-dialog[open] {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  .op-app dialog.op-detail-dialog:not([open]) {
+    display: none !important;
+  }
+
+  .op-detail-dialog > header,
+  .op-detail-dialog > footer {
+    flex: 0 0 auto;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    background: #fff;
+  }
+
+  .op-detail-dialog > header {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .op-detail-dialog > header > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .op-detail-dialog > header h2,
+  .op-detail-dialog > header p {
+    overflow-wrap: anywhere;
+  }
+
+  .op-detail-dialog > header > button {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+
+  .op-detail-dialog .op-detail-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    padding: 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .op-detail-dialog .op-detail-customer {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .op-detail-dialog .op-detail-totals {
+    max-width: 100%;
+  }
+
+  .op-detail-dialog .op-detail-totals p > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .op-detail-dialog .op-detail-totals strong {
+    text-align: right;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .op-app .op-main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .op-app .op-records {
+    overflow: hidden;
+  }
+
+  .op-app .op-records > .op-panel-heading {
+    flex-wrap: wrap;
+  }
+
+  /* Invoice and collection tables become readable mobile cards. */
+  .op-app .op-records table,
+  .op-app .op-detail-dialog table {
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100%;
+    border: 0;
+    table-layout: auto;
+  }
+
+  /* Keep column headings available to screen readers. */
+  .op-app .op-records thead,
+  .op-app .op-detail-dialog thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .op-app .op-records tbody,
+  .op-app .op-detail-dialog tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+    padding: 2px 12px 12px;
+  }
+
+  .op-app .op-records tbody tr,
+  .op-app .op-detail-dialog tbody tr {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px 0;
+    overflow: hidden;
+    border: 1px solid #dfe7d8;
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .op-app .op-records tbody td,
+  .op-app .op-detail-dialog tbody td {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0 !important;
+    min-height: 40px;
+    padding: 11px 12px 11px 45%;
+    border: 0;
+    border-bottom: 1px solid #f0f3eb;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-align: right;
+    font-size: 12px;
+  }
+
+  .op-app .op-records tbody td::before,
+  .op-app .op-detail-dialog tbody td::before {
+    position: absolute;
+    left: 12px;
+    top: 11px;
+    width: calc(45% - 22px);
+    color: #7f9275;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  .op-app .op-records tbody td:first-child,
+  .op-app .op-detail-dialog tbody td:first-child {
+    padding: 12px;
+    background: #f6f9f1;
+    text-align: left;
+  }
+
+  .op-app .op-records tbody td:first-child strong {
+    font-size: 15px;
+  }
+
+  .op-app .op-records tbody td small,
+  .op-app .op-detail-dialog tbody td small {
+    color: #85977a;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .op-app .op-records tbody td:last-child {
+    padding: 8px 12px;
+    border-bottom: 0;
+  }
+
+  .op-app .op-records .op-row-button {
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #d9e5d0;
+    border-radius: 7px;
+    background: #f5f9ee;
+    font-size: 12px !important;
+  }
+
+  .op-app .op-records .op-badge {
+    max-width: 100%;
+    white-space: normal;
+    font-size: 10px;
+  }
+
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(2)::before { content: "Invoice date"; }
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(3)::before { content: "Order type"; }
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(4)::before { content: "Payment status"; }
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(5)::before { content: "Invoice total · LKR"; }
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(6)::before { content: "Received · LKR"; }
+  .op-records table:has(thead th:nth-child(8)) td:nth-child(7)::before { content: "Balance · LKR"; }
+
+  .op-records table:not(:has(thead th:nth-child(8))) td:nth-child(2)::before { content: "Received at"; }
+  .op-records table:not(:has(thead th:nth-child(8))) td:nth-child(3)::before { content: "Source"; }
+  .op-records table:not(:has(thead th:nth-child(8))) td:nth-child(4)::before { content: "Method"; }
+  .op-records table:not(:has(thead th:nth-child(8))) td:nth-child(5)::before { content: "Received · LKR"; }
+
+  .op-app .op-pagination {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .op-app dialog.op-detail-dialog {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 20px) !important;
+    border-radius: 12px;
+  }
+
+  .op-detail-dialog > header,
+  .op-detail-dialog > footer {
+    padding: 14px 16px;
+  }
+
+  .op-detail-dialog > header h2 {
+    font-size: 26px;
+  }
+
+  .op-detail-dialog > header p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .op-app .op-detail-dialog .op-detail-body {
+    padding: 15px 12px;
+  }
+
+  .op-detail-dialog .op-detail-customer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 12px;
+  }
+
+  .op-detail-dialog .op-detail-customer strong {
+    font-size: 14px;
+  }
+
+  .op-app .op-detail-dialog tbody {
+    padding: 0;
+  }
+
+  .op-app .op-detail-dialog tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .op-detail-dialog table:has(thead th:nth-child(4)) td:nth-child(2)::before { content: "Quantity"; }
+  .op-detail-dialog table:has(thead th:nth-child(4)) td:nth-child(3)::before { content: "Unit price · LKR"; }
+  .op-detail-dialog table:has(thead th:nth-child(4)) td:nth-child(4)::before { content: "Line total · LKR"; }
+  .op-detail-dialog table:not(:has(thead th:nth-child(4))) td:nth-child(2)::before { content: "Method"; }
+  .op-detail-dialog table:not(:has(thead th:nth-child(4))) td:nth-child(3)::before { content: "Amount · LKR"; }
+
+  .op-detail-dialog .op-detail-totals {
+    width: 100%;
+    margin: 18px 0 22px;
+    padding: 12px;
+    border: 1px solid #dfe7d8;
+    border-radius: 10px;
+    background: #f7faf3;
+  }
+
+  .op-detail-dialog .op-detail-totals p {
+    align-items: baseline;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .op-detail-dialog > footer .op-button {
+    width: 100%;
+    min-height: 42px;
+  }
+}

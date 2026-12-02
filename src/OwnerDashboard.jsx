@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./OwnerDashboard.css";
+import "./OwnerDashboard.mobile.css";
 
 const moneyFormat = new Intl.NumberFormat("en-LK", {minimumFractionDigits:2,maximumFractionDigits:2});
 const money = cents => moneyFormat.format((cents || 0) / 100);
