@@ -1,5 +1,14 @@
-import { handleRequest } from "./api.mjs";
-import { handleSync } from "./sync.mjs";
+import {
+  handleRequest,
+} from "./api.mjs";
+
+import {
+  handleSync,
+} from "./sync.mjs";
+
+import {
+  handleDataManagement,
+} from "./data-management.mjs";
 
 export function routeRequest(
   request,
@@ -12,5 +21,12 @@ export function routeRequest(
     return handleSync(request);
   }
 
-  return handleRequest(request, context);
+  if (pathname === "/api/data-admin") {
+    return handleDataManagement(request);
+  }
+
+  return handleRequest(
+    request,
+    context,
+  );
 }

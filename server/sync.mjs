@@ -3,7 +3,8 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 
-import { getDatabase } from "./db.mjs";
+import { getDatabase, withStoreTransaction } from "./db.mjs";
+import { retainLiveOrders } from "./data-management.mjs";
 
 const STORE = "selani-main";
 const MAX_BYTES = 256000;
@@ -403,8 +404,10 @@ export async function handleSync(request) {
 
     const now = new Date();
 
-    if (orders.length) {
-      const operations = orders.map(
+    await withStoreTransaction(async (_database, session) => {
+      const liveOrders = await retainLiveOrders(db, orders, session);
+    if (liveOrders.length) {
+      const operations = liveOrders.map(
         ({ financial, numbering }) => {
           const fingerprint = sha(
             JSON.stringify(financial),
@@ -463,6 +466,7 @@ export async function handleSync(request) {
           operations,
           {
             ordered: true,
+            session,
           },
         );
     }
@@ -486,12 +490,16 @@ export async function handleSync(request) {
         },
         {
           upsert: true,
+          session,
         },
       );
+
+    });
 
     return response({
       ok: true,
       numberingVersion: 1,
+      deletionVersion: 1,
       acknowledged: ids,
       syncedAt: now.toISOString(),
     });
@@ -541,3 +549,4 @@ export async function handleSync(request) {
 }
 
 // SELANI_DAILY_ORDERS_V1
+// SELANI_DATA_ADMIN_V1
