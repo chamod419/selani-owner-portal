@@ -155,6 +155,13 @@ function saleQuery(filter, cutoff, ids) {
               $lt: filter.end,
             },
           },
+          {
+            kind: "credit",
+            issuedAt: {
+              $gte: new Date(filter.start).toISOString(),
+              $lt: new Date(filter.end).toISOString(),
+            },
+          },
         ]
       : [{}];
 
@@ -752,3 +759,5 @@ export async function handleDataManagement(
     );
   }
 }
+
+// SELANI_CREDIT_BILLING_V1

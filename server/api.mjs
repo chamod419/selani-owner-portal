@@ -1,3 +1,5 @@
+import { handleDashboard } from "./dashboard.mjs";
+import { creditReport } from "./credit-sync.mjs";
 import {
   createHash,
   randomBytes,
@@ -416,6 +418,24 @@ export async function handleRequest(
       );
     }
 
+    if (route === "/api/credits" && request.method === "GET") {
+      const from = url.searchParams.get("from"), to = url.searchParams.get("to");
+      const start = dateStart(from), last = dateStart(to);
+      const page = Number(url.searchParams.get("page") || 1);
+      const status = url.searchParams.get("status") || "outstanding";
+      const search = url.searchParams.get("search") || "";
+      if (!start || !last || last < start || last - start > 30*86400000 || !Number.isSafeInteger(page) || page < 1 || page > 5000 || !["outstanding","settled","all"].includes(status) || search.length > 100) {
+        return json({error:"Choose a valid date range of up to 31 days and a credit filter."},400);
+      }
+      const result = await creditReport(db,{from,to,page,status,search});
+      const state = await db.collection("sync_state").findOne({_id:STORE});
+      return json({...result,lastCreditSyncedAt:state?.lastCreditSyncedAt || null});
+    }
+
+    if (route === "/api/dashboard") {
+      return handleDashboard(request, db);
+    }
+
     if (
       route === "/api/reports" &&
       request.method === "GET"
@@ -457,6 +477,7 @@ export async function handleRequest(
           {
             $match: {
               storeId: STORE,
+              kind: {$ne:"credit"},
 
               paidAt: {
                 $gte: start,
@@ -555,19 +576,22 @@ export async function handleRequest(
           _id: STORE,
         });
 
+      const credit = await creditReport(db,{from,to,summaryOnly:true});
+      const upfront = result?.summary[0] || {count:0,totalCents:0,cashCents:0,cardCents:0};
+      const combined = {...upfront,upfrontCents:upfront.totalCents,
+        totalCents:upfront.totalCents+credit.issued.totalCents,
+        cashCents:upfront.cashCents+credit.collections.cashCents,
+        cardCents:upfront.cardCents+credit.collections.cardCents,
+        collectedCents:upfront.totalCents+credit.collections.totalCents};
       return json({
+        credit,
         from,
         to,
         page,
         pageSize: 20,
         timeZone: "Asia/Colombo",
 
-        summary: result?.summary[0] || {
-          count: 0,
-          totalCents: 0,
-          cashCents: 0,
-          cardCents: 0,
-        },
+        summary: combined,
 
         orders: result?.orders || [],
 
@@ -600,3 +624,7 @@ export async function handleRequest(
 }
 
 // SELANI_DAILY_ORDERS_V1
+
+// SELANI_CREDIT_BILLING_V1
+
+// SELANI_OWNER_REPORTS_V2

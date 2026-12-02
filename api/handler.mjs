@@ -2,7 +2,7 @@ import {
   routeRequest,
 } from "../server/router.mjs";
 
-const routes = new Set([
+const routes = new Set(["dashboard","credits","data-admin","credits",
   "login",
   "logout",
   "me",
@@ -54,3 +54,7 @@ export default {
     );
   },
 };
+
+// SELANI_CREDIT_BILLING_V1
+
+// SELANI_OWNER_REPORTS_V2

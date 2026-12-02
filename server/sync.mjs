@@ -1,3 +1,4 @@
+import { parseCredit, saveCredits } from "./credit-sync.mjs";
 import {
   createHash,
   timingSafeEqual,
@@ -369,7 +370,8 @@ export async function handleSync(request) {
       body?.version !== 1 ||
       typeof body.drained !== "boolean" ||
       !Array.isArray(body.orders) ||
-      body.orders.length > 10
+      body.orders.length > 10 ||
+      (body.credits !== undefined && (!Array.isArray(body.credits) || body.credits.length + body.orders.length > 10))
     ) {
       return response(
         {
@@ -384,12 +386,14 @@ export async function handleSync(request) {
       numbering: parseNumbering(input),
     }));
 
+    const credits = (body.credits || []).map(parseCredit);
+    let acknowledgedCredits = [];
     const ids = orders.map(
       (order) => order.financial.clientId,
     );
 
     if (
-      new Set(ids).size !== ids.length
+      new Set([...ids, ...credits.map(c => c.clientId)]).size !== ids.length + credits.length
     ) {
       return response(
         {
@@ -406,6 +410,10 @@ export async function handleSync(request) {
 
     await withStoreTransaction(async (_database, session) => {
       const liveOrders = await retainLiveOrders(db, orders, session);
+      const liveCredits = (await retainLiveOrders(db, credits.map(credit => ({financial:{clientId:credit.clientId,paidAt:credit.issuedAt},credit})), session)).map(entry => entry.credit);
+      acknowledgedCredits = await saveCredits(db, liveCredits, session);
+      const liveIds = new Set(liveCredits.map(credit => credit.clientId));
+      for (const credit of credits) if (!liveIds.has(credit.clientId)) acknowledgedCredits.push({clientId:credit.clientId,revision:credit.revision,cloudRevision:credit.revision,deleted:true});
     if (liveOrders.length) {
       const operations = liveOrders.map(
         ({ financial, numbering }) => {
@@ -476,7 +484,7 @@ export async function handleSync(request) {
     };
 
     if (body.drained) {
-      status.lastSyncedAt = now;
+      status[body.credits === undefined ? "lastSyncedAt" : "lastCreditSyncedAt"] = now;
     }
 
     await db
@@ -498,6 +506,8 @@ export async function handleSync(request) {
 
     return response({
       ok: true,
+      creditVersion: 1,
+      acknowledgedCredits,
       numberingVersion: 1,
       deletionVersion: 1,
       acknowledged: ids,
@@ -550,3 +560,5 @@ export async function handleSync(request) {
 
 // SELANI_DAILY_ORDERS_V1
 // SELANI_DATA_ADMIN_V1
+
+// SELANI_CREDIT_BILLING_V1

@@ -113,6 +113,9 @@ async function connect() {
     );
 
     await Promise.all([
+      db.collection("sales").createIndex({ storeId: 1, kind: 1, issuedAt: -1 }),
+      db.collection("sales").createIndex({ storeId: 1, kind: 1, balanceCents: 1 }),
+
       db.collection("sessions")
         .createIndex(
           { expiresAt: 1 },
@@ -171,3 +174,5 @@ async function connect() {
     throw error;
   }
 }
+
+// SELANI_CREDIT_BILLING_V1
